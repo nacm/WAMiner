@@ -108,38 +108,16 @@ npm run dev
 | **Data Storage** | Cloud Storage + BigQuery | Raw data & feature store |
 | **Data Processing** | Apache Beam / Dataflow | ETL pipelines |
 | **ML Training** | Vertex AI + Scikit-learn/XGBoost | Model development |
-| **API Backend** | FastAPI / Cloud Run | REST API for predictions |
-| **Frontend** | React / Next.js + Mapbox GL | Interactive web interface |
-| **Database** | Firestore | User sessions, metadata |
+| **API Backend** | FastAPI / Cloud Run (planned) | REST API for predictions |
+| **Frontend** | React + Vite + Leaflet | Interactive web interface |
+| **Database** | Firestore (planned) | User sessions, metadata |
 | **IaC** | Terraform | Infrastructure automation |
 
 ---
 
 ## Development Phases
 
-### Phase 1: MVP (Weeks 1–3)
-- ✓ GCP infrastructure setup
-- ✓ GA drill hole data ingestion
-- ✓ Basic REST API deployed
-- ✓ Minimal React map with drill locations
-
-### Phase 2: Spatial Context (Weeks 4–6)
-- Add GSWA faults & Landgate tenements
-- Compute spatial features (distance_to_fault)
-- Train initial XGBoost prospectivity model
-- Display color-coded heatmap
-
-### Phase 3: Geophysical Integration (Weeks 7–9)
-- Ingest GA geophysical grids
-- Merge magnetic & gravity scores
-- Ensemble model with geophysical features
-- Confidence score visualization
-
-### Phase 4: Satellite & Analytics (Weeks 10–12)
-- Sentinel-2 satellite imagery integration
-- Final ensemble model
-- Analytics dashboard
-- Production deployment & documentation
+Development phases are documented in [docs/DEVELOPMENT_PHASES.md](docs/DEVELOPMENT_PHASES.md).
 
 ---
 
@@ -219,7 +197,7 @@ GET /api/drill-targets?limit=10&min_probability=0.5
 GET /api/model-info
 ```
 
-See [docs/API_SCHEMA.md](docs/API_SCHEMA.md) for full documentation.
+API endpoint documentation will be added in a dedicated API schema document as backend routes are finalized.
 
 ---
 
@@ -242,7 +220,7 @@ npm run build
 # Deploy to Cloud Storage + Cloud CDN or Vercel
 ```
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for complete instructions.
+See [docs/GCP_SETUP_GUIDE.md](docs/GCP_SETUP_GUIDE.md) for current infrastructure and deployment setup steps.
 
 ---
 
@@ -284,7 +262,7 @@ gcloud monitoring timeseries list \
 3. Push and create a Pull Request
 4. Ensure tests pass and CI/CD builds successfully
 
-See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for detailed guidelines.
+Use clear commit messages and keep documentation updated with any infrastructure or data-pipeline changes.
 
 ---
 
@@ -298,7 +276,7 @@ See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for detailed guidelines.
 ## Support & Issues
 
 - 📖 [GCP Setup Guide](docs/GCP_SETUP_GUIDE.md)
-- 🔧 [Troubleshooting](docs/TROUBLESHOOTING.md)
 - 📊 [Data Schema](docs/DATA_SCHEMA.md)
-- 💬 [Report Issues](https://github.com/yourusername/MineExplorer/issues)
+- 🗺️ [Development Phases](docs/DEVELOPMENT_PHASES.md)
+- 📝 [Week 1 Summary](docs/WEEK_1_SUMMARY.md)
 
