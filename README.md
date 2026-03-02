@@ -34,6 +34,15 @@ Reliability is grounded in the platform design, not only the model layer.
 
 ## Quick Start
 
+### Prerequisites
+```bash
+# Install Python dependencies
+pip install -r etl/requirements.txt  # For ETL pipelines
+pip install -r ml_requirements.txt   # For ML workflow
+```
+
+### Option A: Traditional ETL Workflow
+
 ### 1. GCP Setup (Week 1)
 ```bash
 cd infrastructure
@@ -67,6 +76,34 @@ npm install
 npm run dev
 ```
 
+### Option B: ML Tensor Workflow (Recommended)
+
+The new ML workflow uses rasterized features and tensor-based training for better spatial modeling:
+
+```bash
+# Complete ML pipeline
+make ml-pipeline
+
+# Or run individual stages:
+make ml-convert-gdb        # .gdb → GeoParquet
+make ml-create-rasters     # GeoParquet → Raster stacks
+make ml-extract-features   # Raster → Feature cube
+make ml-train              # Train prospectivity model
+make ml-predict            # Generate prediction maps (new!)
+```
+
+**Frontend Features:** 🎨
+- Interactive map with drill hole data
+- **ML Prospectivity predictions** - Confidence-based color-coded heatmaps
+- Real-time layer toggling with sidebar controls
+- Click features to view prediction scores
+
+**Documentation:**
+- **Frontend Integration:** [FRONTEND_ML_INTEGRATION.md](FRONTEND_ML_INTEGRATION.md) – Frontend setup and prediction display
+- **Architecture:** [DATA_ARCHITECTURE_RECOMMENDATION.md](DATA_ARCHITECTURE_RECOMMENDATION.md) – Data format strategy and rationale
+- **Detailed Guide:** [ML_WORKFLOW_GUIDE.md](ML_WORKFLOW_GUIDE.md) – Complete implementation documentation
+- **Quick Commands:** [ML_WORKFLOW_QUICK_REFERENCE.md](ML_WORKFLOW_QUICK_REFERENCE.md) – All commands and recipes
+
 ---
 
 ## Project Structure
@@ -83,9 +120,9 @@ npm run dev
 ├── etl/                         # ETL Pipelines (Dataflow)
 │   ├── pipelines/
 │   │   ├── 01_ga_drill_holes.py     # GA drill hole ingestion
-│   │   ├── 02_gswa_faults.py        # GSWA fault lines (Phase 2)
-│   │   ├── 03_geophysical.py        # Geophysical data (Phase 3)
-│   │   └── 04_sentinel2.py          # Satellite imagery (Phase 4)
+│   │   ├── 02_gswa_faults.py        # GSWA fault lines
+│   │   ├── 03_geophysical.py        # Geophysical data
+│   │   └── 04_sentinel2.py          # Satellite imagery
 │   ├── base.py                 # Base pipeline utilities
 │   ├── deploy_templates.py     # Deploy pipelines to Dataflow
 │   ├── requirements.txt        # Python dependencies

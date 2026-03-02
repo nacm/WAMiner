@@ -8,6 +8,7 @@ import os
 import sys
 import json
 import subprocess
+import zipfile
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -180,6 +181,48 @@ DMIRS_DATASETS = {
 BASE_URL = "https://dasc.dmirs.wa.gov.au/download/file"
 
 
+def validate_downloaded_zip(filepath):
+    """Validate downloaded file is a real ZIP, not a DMIRS JSON error payload."""
+    if not os.path.exists(filepath):
+        return False, "file not found"
+
+    file_size = os.path.getsize(filepath)
+    if file_size == 0:
+        return False, "empty file"
+
+    try:
+        with open(filepath, "rb") as handle:
+            header = handle.read(2048)
+    except OSError as e:
+        return False, f"unable to read file: {e}"
+
+    try:
+        header_text = header.decode("utf-8").strip()
+        if header_text.startswith("{"):
+            payload = json.loads(header_text)
+            if payload.get("ErrorMessage"):
+                return False, f"DMIRS error response: {payload['ErrorMessage']}"
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        pass
+
+    if not zipfile.is_zipfile(filepath):
+        return False, "not a valid ZIP archive"
+
+    return True, None
+
+
+def download_file(url, filepath):
+    """Download a URL to filepath using curl."""
+    cmd = [
+        "curl",
+        "-L",
+        "--progress-bar",
+        "-o", filepath,
+        url
+    ]
+    subprocess.run(cmd, check=True)
+
+
 def get_download_url(file_id):
     """Generate DMIRS download URL for a file ID"""
     return f"{BASE_URL}/{file_id}"
@@ -222,56 +265,70 @@ def download_dataset(dataset_key, output_base="data/raw"):
     
     dataset = DMIRS_DATASETS[dataset_key]
     file_id = dataset["file_id"]
+    fallback_file_ids = dataset.get("fallback_file_ids", [])
     output_dir = os.path.join(output_base, dataset["output_dir"])
     
     # Create output directory
     os.makedirs(output_dir, exist_ok=True)
     
-    # Generate URL
-    url = get_download_url(file_id)
+    # Generate URL(s)
+    candidate_file_ids = [file_id] + fallback_file_ids
     
     # Estimate filename (will be ZIP from DMIRS)
     filename = f"{dataset_key}.zip"
     filepath = os.path.join(output_dir, filename)
     
     print(f"\n📥 Downloading: {dataset['name']}")
-    print(f"   URL:      {url}")
+    print(f"   File ID:  {file_id}")
+    if fallback_file_ids:
+        print(f"   Fallback IDs: {', '.join(str(i) for i in fallback_file_ids)}")
     print(f"   Output:   {filepath}")
     print()
     
     # Check if already downloaded
     if os.path.exists(filepath):
-        size_mb = os.path.getsize(filepath) / (1024 * 1024)
-        print(f"   ✓ Already exists ({size_mb:.1f} MB)")
-        return True
+        is_valid, reason = validate_downloaded_zip(filepath)
+        if is_valid:
+            size_mb = os.path.getsize(filepath) / (1024 * 1024)
+            print(f"   ✓ Already exists and verified ({size_mb:.1f} MB)")
+            return True
+
+        print(f"   ⚠️ Existing file is invalid ({reason}), re-downloading...")
+        os.remove(filepath)
     
     # Download using curl
     try:
-        cmd = [
-            "curl",
-            "-L",
-            "--progress-bar",
-            "-o", filepath,
-            url
-        ]
-        
-        result = subprocess.run(cmd, check=True)
-        
-        if os.path.exists(filepath):
-            size_mb = os.path.getsize(filepath) / (1024 * 1024)
-            print(f"\n✅ Downloaded successfully ({size_mb:.1f} MB)")
-            print(f"   Extracted to: {output_dir}/")
-            return True
-        else:
-            print(f"❌ Download completed but file not found")
-            return False
+        for index, candidate_file_id in enumerate(candidate_file_ids):
+            url = get_download_url(candidate_file_id)
+            label = "primary" if index == 0 else f"fallback #{index}"
+            print(f"   Trying {label} File ID {candidate_file_id}: {url}")
+
+            download_file(url, filepath)
+
+            if not os.path.exists(filepath):
+                print("   ❌ Download completed but file not found")
+                continue
+
+            is_valid, reason = validate_downloaded_zip(filepath)
+            if is_valid:
+                size_mb = os.path.getsize(filepath) / (1024 * 1024)
+                print(f"\n✅ Downloaded successfully ({size_mb:.1f} MB)")
+                print(f"   Download source File ID: {candidate_file_id}")
+                print(f"   Extracted to: {output_dir}/")
+                return True
+
+            print(f"   ⚠️ Download invalid for File ID {candidate_file_id} ({reason})")
+            os.remove(filepath)
+
+        print("\n❌ All candidate file IDs failed for this dataset")
+        return False
             
     except subprocess.CalledProcessError as e:
         print(f"❌ Download failed: {e}")
         return False
     except FileNotFoundError:
         print("❌ curl not found. Please install curl or download manually from:")
-        print(f"   {url}")
+        print(f"   {get_download_url(file_id)}")
         return False
 
 

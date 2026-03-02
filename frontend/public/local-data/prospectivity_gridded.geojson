@@ -1,0 +1,71 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [118.5, -30.5],
+          [118.6, -30.5],
+          [118.6, -30.4],
+          [118.5, -30.4],
+          [118.5, -30.5]
+        ]]
+      },
+      "properties": {
+        "confidence": 0.85,
+        "min": 0.78,
+        "max": 0.92,
+        "std": 0.045,
+        "x": 100,
+        "y": 200,
+        "note": "This is example data - run 'make ml-predict' to generate real predictions"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [118.6, -30.5],
+          [118.7, -30.5],
+          [118.7, -30.4],
+          [118.6, -30.4],
+          [118.6, -30.5]
+        ]]
+      },
+      "properties": {
+        "confidence": 0.65,
+        "min": 0.55,
+        "max": 0.72,
+        "std": 0.062,
+        "x": 110,
+        "y": 200,
+        "note": "This is example data - run 'make ml-predict' to generate real predictions"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [118.7, -30.5],
+          [118.8, -30.5],
+          [118.8, -30.4],
+          [118.7, -30.4],
+          [118.7, -30.5]
+        ]]
+      },
+      "properties": {
+        "confidence": 0.45,
+        "min": 0.38,
+        "max": 0.51,
+        "std": 0.041,
+        "x": 120,
+        "y": 200,
+        "note": "This is example data - run 'make ml-predict' to generate real predictions"
+      }
+    }
+  ]
+}

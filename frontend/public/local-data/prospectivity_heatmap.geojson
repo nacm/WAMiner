@@ -1,0 +1,83 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [118.55, -30.45]
+      },
+      "properties": {
+        "confidence": 0.92,
+        "x": 100,
+        "y": 200,
+        "note": "This is example data - run 'make ml-predict' to generate real predictions"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [118.65, -30.45]
+      },
+      "properties": {
+        "confidence": 0.78,
+        "x": 110,
+        "y": 200,
+        "note": "This is example data - run 'make ml-predict' to generate real predictions"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [118.75, -30.45]
+      },
+      "properties": {
+        "confidence": 0.68,
+        "x": 120,
+        "y": 200,
+        "note": "This is example data - run 'make ml-predict' to generate real predictions"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [118.85, -30.45]
+      },
+      "properties": {
+        "confidence": 0.51,
+        "x": 130,
+        "y": 200,
+        "note": "This is example data - run 'make ml-predict' to generate real predictions"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [118.55, -30.35]
+      },
+      "properties": {
+        "confidence": 0.45,
+        "x": 100,
+        "y": 210,
+        "note": "This is example data - run 'make ml-predict' to generate real predictions"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [118.65, -30.35]
+      },
+      "properties": {
+        "confidence": 0.38,
+        "x": 110,
+        "y": 210,
+        "note": "This is example data - run 'make ml-predict' to generate real predictions"
+      }
+    }
+  ]
+}

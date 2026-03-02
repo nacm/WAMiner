@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, CircleMarker, GeoJSON, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Legend from './Legend';
 import HeatmapLayer from './HeatmapLayer';
+import ProspectivityLayer from './ProspectivityLayer';
 
 // Fix for default marker icons in Leaflet with Vite
 delete L.Icon.Default.prototype._getIconUrl;
@@ -29,7 +30,7 @@ function MapUpdater({ drillHoles }) {
   return null;
 }
 
-function MapView({ drillHoles, prospectivityData, layers, loading }) {
+function MapView({ drillHoles, prospectivityData, prospectivityLayersData = {}, layers, loading }) {
   const defaultCenter = [
     parseFloat(import.meta.env.VITE_DEFAULT_LAT) || -30.0,
     parseFloat(import.meta.env.VITE_DEFAULT_LNG) || 120.0
@@ -107,6 +108,23 @@ function MapView({ drillHoles, prospectivityData, layers, loading }) {
         {/* Prospectivity heatmap */}
         {layers.prospectivity && prospectivityData.length > 0 && (
           <HeatmapLayer data={prospectivityData} />
+        )}
+
+        {/* ML Prospectivity Predictions */}
+        {layers.prospectivityGridded && prospectivityLayersData.prospectivityGridded?.geojson && (
+          <ProspectivityLayer 
+            geojson={prospectivityLayersData.prospectivityGridded.geojson}
+            layerType="gridded"
+            visible={true}
+          />
+        )}
+        
+        {layers.prospectivityHeatmap && prospectivityLayersData.prospectivityHeatmap?.geojson && (
+          <ProspectivityLayer 
+            geojson={prospectivityLayersData.prospectivityHeatmap.geojson}
+            layerType="heatmap"
+            visible={true}
+          />
         )}
 
         {/* Drill hole markers */}

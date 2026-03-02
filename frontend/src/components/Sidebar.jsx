@@ -12,6 +12,7 @@ import {
 function Sidebar({ layers, onLayerToggle, filters, onFilterChange, drillHoleCount }) {
   const [expandedSections, setExpandedSections] = useState({
     layers: true,
+    prospectivityLayers: false,
     filters: true,
     stats: true,
   });
@@ -30,6 +31,11 @@ function Sidebar({ layers, onLayerToggle, filters, onFilterChange, drillHoleCoun
     { key: 'tenements', label: 'Mining Tenements', color: '#f59e0b', description: 'Active mining leases' },
     { key: 'geology', label: 'Bedrock Geology', color: '#10b981', description: 'Lithology units' },
     { key: 'geophysics', label: 'Geophysical Data', color: '#06b6d4', description: 'Magnetic & gravity' },
+  ];
+
+  const prospectivityLayerConfig = [
+    { key: 'prospectivityGridded', label: 'Prospectivity Grid (ML)', color: '#dc2626', description: 'Gridded ML prospectivity predictions aggregated to cells' },
+    { key: 'prospectivityHeatmap', label: 'Prospectivity Heatmap (ML)', color: '#f97316', description: 'Pixel-level ML prospectivity scores' },
   ];
 
   const commodityOptions = [
@@ -73,6 +79,57 @@ function Sidebar({ layers, onLayerToggle, filters, onFilterChange, drillHoleCoun
         {expandedSections.layers && (
           <div className="px-4 py-3 space-y-2">
             {layerConfig.map(layer => (
+              <div
+                key={layer.key}
+                className="p-3 rounded-lg bg-slate-800 hover:bg-slate-750 transition-colors"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center space-x-2">
+                    <div
+                      className="w-3 h-3 rounded-full"
+                      style={{ backgroundColor: layer.color }}
+                    />
+                    <span className="text-sm font-medium">{layer.label}</span>
+                  </div>
+                  <button
+                    onClick={() => onLayerToggle(layer.key)}
+                    className="p-1 hover:bg-slate-700 rounded"
+                  >
+                    {layers[layer.key] ? (
+                      <Eye className="w-4 h-4 text-green-400" />
+                    ) : (
+                      <EyeOff className="w-4 h-4 text-slate-500" />
+                    )}
+                  </button>
+                </div>
+                <p className="text-xs text-slate-400">{layer.description}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* ML Prospectivity Predictions Section */}
+      <div className="border-b border-slate-700">
+        <button
+          onClick={() => toggleSection('prospectivityLayers')}
+          className="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-800 transition-colors"
+        >
+          <div className="flex items-center space-x-2">
+            <BarChart3 className="w-5 h-5 text-red-400" />
+            <span className="font-semibold">ML Predictions</span>
+            <span className="text-xs bg-red-500/20 text-red-400 px-2 py-0.5 rounded">ML</span>
+          </div>
+          {expandedSections.prospectivityLayers ? (
+            <ChevronDown className="w-4 h-4 text-slate-400" />
+          ) : (
+            <ChevronRight className="w-4 h-4 text-slate-400" />
+          )}
+        </button>
+        
+        {expandedSections.prospectivityLayers && (
+          <div className="px-4 py-3 space-y-2">
+            {prospectivityLayerConfig.map(layer => (
               <div
                 key={layer.key}
                 className="p-3 rounded-lg bg-slate-800 hover:bg-slate-750 transition-colors"

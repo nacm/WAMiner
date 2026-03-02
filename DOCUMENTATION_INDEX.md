@@ -7,7 +7,59 @@ This document indexes all files created during the WA DMIRS Integration session.
 
 ## 📚 Documentation Files
 
-### 1. **DMIRS_QUICK_REFERENCE.md** ⭐ START HERE
+### 1. **ML_WORKFLOW_GUIDE.md** 🤖 ML PIPELINE (NEW)
+- **Purpose:** Comprehensive guide to tensor-based ML workflow
+- **Audience:** Data scientists, ML engineers
+- **Key Content:**
+  - Complete workflow: GDB → GeoParquet → Raster → Features → Model
+  - Detailed stage documentation
+  - Advanced topics (CNNs, multi-resolution)
+  - Performance optimization
+  - Troubleshooting guide
+- **Use When:** Implementing or understanding the ML prospectivity pipeline
+
+---
+
+### 2. **ML_WORKFLOW_QUICK_REFERENCE.md** ⚡ ML COMMANDS (NEW)
+- **Purpose:** Quick command reference for ML workflow
+- **Audience:** Developers, operators
+- **Key Content:**
+  - All make commands
+  - Individual stage commands
+  - Common workflows
+  - Troubleshooting quick fixes
+  - File locations
+- **Use When:** Running ML pipeline commands or troubleshooting
+
+---
+
+### 3. **DATA_ARCHITECTURE_RECOMMENDATION.md** 🏗️ ARCHITECTURE (NEW)
+- **Purpose:** Formal recommendation for data architecture and conversion pipeline
+- **Audience:** Technical leads, architects, stakeholders
+- **Key Content:**
+  - Download as GDB, convert internally to GeoParquet + COG GeoTIFF + CSV
+  - Three-format data pipeline rationale
+  - Cost optimization analysis
+  - Implementation status and quick start
+  - References to technical specs and standards
+- **Use When:** Making architectural decisions or understanding why we use these formats
+
+---
+
+### 4. **FRONTEND_ML_INTEGRATION.md** 🎨 FRONTEND (NEW)
+- **Purpose:** Frontend integration guide for ML prediction display
+- **Audience:** Frontend developers, ML engineers
+- **Key Content:**
+  - New ProspectivityLayer component
+  - Map visualization of prediction confidence
+  - Frontend-backend data flow
+  - Configuration and styling options
+  - Troubleshooting guide
+- **Use When:** Displaying ML predictions on map or customizing visualizations
+
+---
+
+### 5. **DMIRS_QUICK_REFERENCE.md** ⭐ QUICK LOOKUP
 - **Purpose:** Quick lookup guide for most important datasets
 - **Audience:** Data engineers, developers
 - **Key Content:**
@@ -19,7 +71,7 @@ This document indexes all files created during the WA DMIRS Integration session.
 
 ---
 
-### 2. **WA_DMIRS_INTEGRATION_GUIDE.md** 🔍 COMPREHENSIVE
+### 5. **WA_DMIRS_INTEGRATION_GUIDE.md** 🔍 COMPREHENSIVE
 - **Purpose:** Complete technical integration plan
 - **Audience:** Project managers, architects, scientists
 - **Key Content:**
@@ -32,7 +84,7 @@ This document indexes all files created during the WA DMIRS Integration session.
 
 ---
 
-### 3. **DMIRS_SESSION_SUMMARY.md** 📋 EXECUTIVE SUMMARY
+### 6. **DMIRS_SESSION_SUMMARY.md** 📋 EXECUTIVE SUMMARY
 - **Purpose:** High-level summary of what was accomplished
 - **Audience:** All team members
 - **Key Content:**
@@ -42,43 +94,6 @@ This document indexes all files created during the WA DMIRS Integration session.
   - Week 2 preparation
   - Command reference
 - **Use When:** You want a quick overview or status update
-
----
-
-### 4. **ESRI_EXTRACTION_COMPLETE.md** ✅ YOUR DATA STATUS
-- **Purpose:** Details about your drill hole extraction
-- **Audience:** Data engineers, scientists
-- **Key Content:**
-  - 1.6M drill hole records extracted
-  - Data field descriptions
-  - Example records and statistics
-  - Commodity coverage
-  - Next steps for pipeline
-- **Use When:** You need details about your extracted drill hole data
-
----
-
-### 5. **GEODATABASE_EXTRACTION_REPORT.md** 📊 TECHNICAL REPORT
-- **Purpose:** Full technical analysis of ESRI geodatabase
-- **Audience:** Geospatial engineers
-- **Key Content:**
-  - Geodatabase structure analysis
-  - Extraction options (GDB, GDAL, Manual)
-  - Expected fields and schema
-  - Data validation checklist
-- **Use When:** Troubleshooting extraction or understanding structure
-
----
-
-### 6. **ESRI_QUICK_START.md** ⚡ QUICK START
-- **Purpose:** Quick start guide for ESRI data work
-- **Audience:** Developers new to the project
-- **Key Content:**
-  - Data summary (407 MB, 1.6M records)
-  - Key data fields
-  - Next steps
-  - Expected results
-- **Use When:** Getting oriented with the drill hole data
 
 ---
 
@@ -97,7 +112,83 @@ This document indexes all files created during the WA DMIRS Integration session.
 
 ## 🔧 Script Files
 
-### 1. **download_dmirs_datasets.py** 📥 MAIN TOOL
+### 1. **convert_gdb_to_geoparquet.py** 🔄 GDB CONVERTER (NEW)
+- **Purpose:** Convert ESRI Geodatabase to GeoParquet format
+- **Key Features:**
+  - Batch conversion of all layers
+  - CRS transformation to WGS84
+  - Compression with Snappy
+  - Progress reporting
+- **Usage:**
+  ```bash
+  python convert_gdb_to_geoparquet.py --base-dir data/raw/wa_dmirs
+  make ml-convert-gdb
+  ```
+
+---
+
+### 2. **create_raster_stacks.py** 🗺️ RASTERIZER (NEW)
+- **Purpose:** Convert vector GeoParquet to aligned raster grids
+- **Key Features:**
+  - Multi-geometry support (points, lines, polygons)
+  - Distance calculation for proximity features
+  - Configurable resolution and bounds
+  - YAML configuration support
+- **Usage:**
+  ```bash
+  python create_raster_stacks.py --input-dir data/processed/parquet --output-dir data/processed/rasters
+  make ml-create-rasters
+  ```
+
+---
+
+### 3. **extract_features.py** 📊 FEATURE EXTRACTOR (NEW)
+- **Purpose:** Extract pixel-based features from raster stacks
+- **Key Features:**
+  - Multi-format output (Zarr, NPZ)
+  - Spatial coordinate features
+  - Window-based texture features
+  - Memory-efficient masked extraction
+- **Usage:**
+  ```bash
+  python extract_features.py --raster-dir data/processed/rasters --output data/processed/features.zarr --add-spatial --add-windows
+  make ml-extract-features
+  ```
+
+---
+
+### 4. **train_model.py** 🎯 MODEL TRAINER (NEW)
+- **Purpose:** Train ML models on feature cubes
+- **Key Features:**
+  - XGBoost and Random Forest support
+  - Class balancing and negative sampling
+  - Feature standardization
+  - Model evaluation metrics (AUROC, AUPRC)
+- **Usage:**
+  ```bash
+  python train_model.py --features data/processed/features.zarr --labels data/processed/labels.npz --model xgboost
+  make ml-train
+  ```
+
+---
+
+### 5. **predict_prospectivity.py** 🗺️ PREDICTION EXPORTER (NEW)
+- **Purpose:** Generate prospectivity prediction maps from trained models
+- **Key Features:**
+  - Support for XGBoost and scikit-learn models
+  - Multi-format output (GeoTIFF, GeoJSON)
+  - Gridded aggregation for performance
+  - Cloud Optimized GeoTIFF (COG) export
+  - Interactive heatmap export for web
+- **Usage:**
+  ```bash
+  python predict_prospectivity.py --features data/processed/features.zarr --model models/prospectivity_v1/xgboost_model.json
+  make ml-predict
+  ```
+
+---
+
+### 6. **download_dmirs_datasets.py** 📥 MAIN TOOL
 ```bash
 # List all datasets
 python3 download_dmirs_datasets.py --list
@@ -113,30 +204,7 @@ python3 download_dmirs_datasets.py --dataset=gswa_geochemistry_gdb
 
 ---
 
-### 2. **extract_gdb_to_csv.py** 🔄 CONVERTER
-```bash
-# Extract ESRI GDB to CSV
-python3 extract_gdb_to_csv.py --input=data.gdb
-
-# With options
-python3 extract_gdb_to_csv.py \
-  --input=data.gdb \
-  --output=output.csv \
-  --limit=10000  # For testing
-```
-
-**Convert Geospatial databases to CSV for pipeline**
-
----
-
-### 3. **analyze_esri.py** 📊 ANALYZER
-- Analyzes ESRI .gdb file structure
-- Shows file types and metadata
-- Identifies valid geodatabase
-
----
-
-### 4. **inspect_gdb.py** 🔍 INSPECTOR
+### 6. **inspect_gdb.py** 🔍 INSPECTOR
 - Inspects geodatabase contents
 - Lists tables and fields
 - Shows data statistics
@@ -179,9 +247,13 @@ Added ESRI geodatabase options for Phase 5
 → **DMIRS_SESSION_SUMMARY.md**
 → Then: **DMIRS_QUICK_REFERENCE.md** for commands
 
-### "I need to know about my drill hole data"
-→ **ESRI_EXTRACTION_COMPLETE.md**
-→ Then: **GEODATABASE_EXTRACTION_REPORT.md** for details
+### "I need to work with the ML workflow"
+→ **ML_WORKFLOW_GUIDE.md**
+→ Then: **ML_WORKFLOW_QUICK_REFERENCE.md** for commands
+
+### "I need to understand our data architecture strategy"
+→ **DATA_ARCHITECTURE_RECOMMENDATION.md**
+→ Then: **ML_WORKFLOW_GUIDE.md** for implementation details
 
 ### "I need to add a new data source"
 → **data/README.md**
@@ -245,34 +317,49 @@ make bq-query
 
 ```
 Project Root/
-├── Documentation/
+├── ML Workflow Documentation/
+│   ├── ML_WORKFLOW_GUIDE.md ✓ Comprehensive guide
+│   ├── ML_WORKFLOW_QUICK_REFERENCE.md ✓ Command reference
+│   └── ML_WORKFLOW_IMPLEMENTATION_SUMMARY.md
+│
+├── DMIRS Integration/
 │   ├── DMIRS_QUICK_REFERENCE.md ✓ Read first
 │   ├── WA_DMIRS_INTEGRATION_GUIDE.md
-│   ├── DMIRS_SESSION_SUMMARY.md
-│   ├── ESRI_EXTRACTION_COMPLETE.md
-│   ├── GEODATABASE_EXTRACTION_REPORT.md
-│   └── ESRI_QUICK_START.md
+│   └── DMIRS_SESSION_SUMMARY.md
 │
-├── Scripts/
+├── ML Scripts/
+│   ├── convert_gdb_to_geoparquet.py
+│   ├── create_raster_stacks.py
+│   ├── extract_features.py
+│   ├── train_model.py
 │   ├── download_dmirs_datasets.py
-│   ├── extract_gdb_to_csv.py
-│   ├── analyze_esri.py
 │   └── inspect_gdb.py
 │
 ├── Data/
 │   ├── raw/
 │   │   ├── ga_drill_holes/
-│   │   │   └── extracted_drillholes.csv ✓ Ready
-│   │   └── wa_dmirs/ (Phase 2-3)
+│   │   └── wa_dmirs/ (DMIRS GDB files)
+│   ├── processed/
+│   │   ├── parquet/ (GeoParquet files)
+│   │   ├── rasters/ (Raster stacks)
+│   │   └── features.zarr (Feature cube)
 │   └── README.md
 │
-├── Updated Files/
-│   ├── Makefile
-│   ├── .gitignore
-│   └── WEEK_1_CHECKLIST.md
+├── Models/
+│   └── prospectivity_v1/
+│       ├── xgboost_model.json
+│       ├── scaler.pkl
+│       └── metadata.json
 │
-└── Other Documentation
-    └── WA_DMIRS_DATASETS_SOURCE.txt (provided by user)
+├── Configuration/
+│   ├── Makefile (with ML workflow targets)
+│   ├── ml_requirements.txt
+│   └── .gitignore
+│
+└── Frontend/
+    ├── src/
+    │   └── utils/geojsonLoader.js
+    └── public/local-data/
 ```
 
 ---
@@ -281,38 +368,39 @@ Project Root/
 
 ### For Project Managers
 1. Read: DMIRS_SESSION_SUMMARY.md
-2. Read: WA_DMIRS_INTEGRATION_GUIDE.md (Phases 1-4)
-3. Track: WEEK_1_CHECKLIST.md
+2. Read: ML_WORKFLOW_IMPLEMENTATION_SUMMARY.md
+3. Read: WA_DMIRS_INTEGRATION_GUIDE.md (Phases 1-4)
+
+### For Data Scientists
+1. Read: ML_WORKFLOW_GUIDE.md (comprehensive)
+2. Use: ML_WORKFLOW_QUICK_REFERENCE.md (commands)
+3. Run: `make ml-pipeline`
+4. Reference: ML_WORKFLOW_IMPLEMENTATION_SUMMARY.md
 
 ### For Data Engineers  
 1. Read: DMIRS_QUICK_REFERENCE.md
 2. Use: download_dmirs_datasets.py
-3. Use: extract_gdb_to_csv.py
+3. Use: convert_gdb_to_geoparquet.py
 4. Reference: Makefile
 
-### For Scientists
-1. Read: WA_DMIRS_INTEGRATION_GUIDE.md
-2. Understand: ESRI_EXTRACTION_COMPLETE.md
-3. Reference: GEODATABASE_EXTRACTION_REPORT.md
-
-### For Developers
-1. Use: download_dmirs_datasets.py
-2. Use: extract_gdb_to_csv.py
-3. Run: Makefile commands
-4. Read: data/README.md
+### For Frontend Developers
+1. Read: FRONTEND_ML_INTEGRATION.md
+2. Reference: frontend/src/utils/geojsonLoader.js
+3. Use: ML Predictions layer toggles in UI
 
 ---
 
-## ✅ Session Deliverables
+## ✅ Current Deliverables
 
-- ✅ 1.6M drill hole records extracted and ready
+- ✅ Complete ML tensor workflow implemented
+- ✅ 4 ML processing scripts (GeoParquet → Model)
 - ✅ 37+ DMIRS datasets catalogued
-- ✅ 6 documentation files created
-- ✅ 4 Python utility scripts
-- ✅ Makefile enhanced with new commands
-- ✅ Local storage system organized
-- ✅ Complete integration roadmap documented
-- ✅ Week 2 preparation materials ready
+- ✅ ML predictions integrated in frontend
+- ✅ Comprehensive ML documentation (600+ lines)
+- ✅ Quick reference guide for all commands
+- ✅ Makefile with ML workflow targets
+- ✅ GeoParquet/Zarr-based processing pipeline
+- ✅ Data architecture recommendation (GDB → GeoParquet → COG GeoTIFF → CSV)
 
 ---
 
@@ -324,5 +412,5 @@ Project Root/
 
 ---
 
-**Last Updated:** 1 March 2026  
-**Status:** Complete and ready for Week 2 implementation
+**Last Updated:** 2 March 2026  
+**Status:** ML Tensor Workflow Implemented - Ready for Production

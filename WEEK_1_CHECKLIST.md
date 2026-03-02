@@ -142,13 +142,13 @@ Option 1: ESRI Geodatabase (Local Data)
 ```bash
 # If you have the MINERAL_Expl_Drillholes geodatabase already:
 # 1. Place it in: data/raw/ga_drill_holes/
-# 2. Extract to CSV:
-python3 extract_gdb_to_csv.py
+# 2. Convert to GeoParquet for ML workflow:
+python3 convert_gdb_to_geoparquet.py --input data/raw/ga_drill_holes/MINERAL_Expl_Drillholes.gdb
 
-# Or for quick testing (first 10,000 records):
-python3 extract_gdb_to_csv.py --limit=10000 --output=data/raw/ga_drill_holes/test_drillholes.csv
+# Or use the quick start script:
+make ml-convert-gdb
 
-# See: GEODATABASE_EXTRACTION_REPORT.md for detailed instructions
+# See: ML_WORKFLOW_GUIDE.md for detailed instructions
 ```
 
 Option 2: Use public GA dataset

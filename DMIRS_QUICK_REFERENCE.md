@@ -205,9 +205,9 @@ All DMIRS datasets use:
 - **License:** Creative Commons 4.0 (CC-BY-4.0)
 - **Update Frequency:** Regular (monthly/quarterly)
 
-**Extract to CSV** (like we did with drill holes):
+**Convert to GeoParquet** (for ML workflow):
 ```bash
-python3 extract_gdb_to_csv.py --input=wa_dmirs/geochemistry/GSWA_Geochemistry.gdb
+python3 convert_gdb_to_geoparquet.py --input data/raw/wa_dmirs/geochemistry/GSWA_Geochemistry.gdb
 ```
 
 ---
@@ -259,15 +259,16 @@ python3 extract_gdb_to_csv.py --input=wa_dmirs/geochemistry/GSWA_Geochemistry.gd
 # Download all Phase 2 data
 python3 download_dmirs_datasets.py --phase=2
 
-# Extract to CSV (one by one)
-python3 extract_gdb_to_csv.py --input=data/raw/wa_dmirs/geochemistry/GSWA_*.gdb
+# Run complete ML pipeline
+make ml-pipeline
 
-# Create feature engineering pipeline
-cd etl/pipelines
-python3 02_feature_engineering.py  # (we'll create this)
+# Or run individual stages:
+make ml-convert-gdb      # Stage 1: GDB → GeoParquet
+make ml-create-rasters   # Stage 2: Vector → Raster stacks
+make ml-extract-features # Stage 3: Raster → Feature tensors
+make ml-train           # Stage 4: Train ML model
 
-# Run enriched pipeline
-make run-feature-pipeline
+# See ML_WORKFLOW_GUIDE.md for detailed instructions
 ```
 
 ---

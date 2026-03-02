@@ -21,6 +21,14 @@ help:
 	@echo "  make run-ga-pipeline    - Run GA drill holes pipeline (requires --file)"
 	@echo "  make view-jobs          - List active Dataflow jobs"
 	@echo ""
+	@echo "ML Workflow (Tensor-based):"
+	@echo "  make ml-convert-gdb     - Convert .gdb files to GeoParquet"
+	@echo "  make ml-create-rasters  - Generate raster stacks from GeoParquet"
+	@echo "  make ml-extract-features - Extract pixel-based features"
+	@echo "  make ml-train           - Train ML model on feature cube"
+	@echo "  make ml-predict         - Generate prospectivity prediction maps"
+	@echo "  make ml-pipeline        - Run complete ML workflow (all stages)"
+	@echo ""
 	@echo "Frontend Development:"
 	@echo "  make frontend           - Start frontend development server"
 	@echo "  make frontend-install   - Install frontend dependencies"
@@ -225,3 +233,78 @@ info:
 	@echo "REGION: $(REGION)"
 	@echo "BUCKET: $(BUCKET)"
 	@echo "DATAFLOW_BUCKET: $(DATAFLOW_BUCKET)"
+
+# ML Workflow targets
+RAW_DATA_DIR ?= data/raw/wa_dmirs
+PARQUET_DIR ?= data/processed/parquet
+RASTER_DIR ?= data/processed/rasters
+FEATURES_PATH ?= data/processed/features.zarr
+MODEL_DIR ?= models/prospectivity_v1
+
+ml-convert-gdb:
+	@echo "Converting GDB files to GeoParquet..."
+	@python convert_gdb_to_geoparquet.py --base-dir $(RAW_DATA_DIR)
+	@echo "✓ GeoParquet files created in $(RAW_DATA_DIR)"
+
+ml-create-rasters:
+	@echo "Creating raster stacks from GeoParquet..."
+	@mkdir -p $(RASTER_DIR)
+	@python create_raster_stacks.py \
+		--input-dir $(PARQUET_DIR) \
+		--output-dir $(RASTER_DIR) \
+		--bounds 115.0 -35.0 129.0 -13.5 \
+		--resolution 0.001
+	@echo "✓ Raster stacks created in $(RASTER_DIR)"
+
+ml-extract-features:
+	@echo "Extracting pixel-based features..."
+	@python extract_features.py \
+		--raster-dir $(RASTER_DIR) \
+		--output $(FEATURES_PATH) \
+		--add-spatial \
+		--add-windows
+	@echo "✓ Features extracted to $(FEATURES_PATH)"
+
+ml-train:
+	@if [ ! -f "data/processed/labels.npz" ]; then \
+		echo "❌ Labels file not found: data/processed/labels.npz"; \
+		echo "Create labels from drill hole data first"; \
+		exit 1; \
+	fi
+	@echo "Training ML model..."
+	@mkdir -p $(MODEL_DIR)
+	@python train_model.py \
+		--features $(FEATURES_PATH) \
+		--labels data/processed/labels.npz \
+		--model xgboost \
+		--output $(MODEL_DIR) \
+		--sample-negative 10.0
+	@echo "✓ Model trained and saved to $(MODEL_DIR)"
+
+ml-predict:
+	@if [ ! -f "$(MODEL_DIR)/xgboost_model.json" ] && [ ! -f "$(MODEL_DIR)/random_forest_model.pkl" ]; then \
+		echo "❌ Trained model not found in $(MODEL_DIR)"; \
+		echo "Train model first with: make ml-train"; \
+		exit 1; \
+	fi
+	@echo "Generating prospectivity predictions..."
+	@python predict_prospectivity.py \
+		--features $(FEATURES_PATH) \
+		--model $(MODEL_DIR)/xgboost_model.json \
+		--scaler $(MODEL_DIR)/scaler.pkl \
+		--output-tif data/processed/prospectivity.tif \
+		--output-geojson frontend/public/local-data/prospectivity_heatmap.geojson \
+		--output-gridded data/processed/prospectivity_gridded.geojson \
+		--threshold 0.3 \
+		--sample-rate 10
+	@mkdir -p frontend/public/local-data
+	@cp data/processed/prospectivity_gridded.geojson frontend/public/local-data/prospectivity_gridded.geojson
+	@echo "✓ Predictions generated and saved to frontend/public/local-data/"
+
+ml-pipeline: ml-convert-gdb ml-create-rasters ml-extract-features ml-train ml-predict
+	@echo "✓ Complete ML pipeline finished with predictions"
+
+ml-clean:
+	@echo "Cleaning ML intermediate files..."
+	@rm -rf $(PARQUET_DIR) $(RASTER_DIR) $(FEATURES_PATH)
+	@echo "✓ ML intermediate files cleaned"

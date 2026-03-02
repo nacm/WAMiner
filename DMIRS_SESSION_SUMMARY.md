@@ -73,22 +73,17 @@ data/
 |------|---------|------|
 | WA_DMIRS_INTEGRATION_GUIDE.md | Full technical integration guide | 15 KB |
 | DMIRS_QUICK_REFERENCE.md | Quick lookup guide | 8 KB |
-| ESRI_EXTRACTION_COMPLETE.md | Extraction status & details | 12 KB |
-| ESRI_QUICK_START.md | Quick reference for ESRI data | 3 KB |
-| ESRI_ANALYSIS.md | Technical geospatial analysis | 7 KB |
-| GEODATABASE_EXTRACTION_REPORT.md | Full extraction report | 11 KB |
+| ML_WORKFLOW_GUIDE.md | Complete ML tensor workflow guide | 35 KB |
+| ML_WORKFLOW_QUICK_REFERENCE.md | ML commands & recipes | 25 KB |
 
 ### Scripts
 | File | Purpose |
-|------|---------|
+|------|---------|  
 | download_dmirs_datasets.py | Download DMIRS datasets (Python) |
-| extract_gdb_to_csv.py | Extract ESRI GDB to CSV (Python) |
-| analyze_esri.py | Analyze GDB structure (Python) |
-| inspect_gdb.py | Inspect GDB contents (Python) |
-
-### Updated Files
-| File | Changes |
-|------|---------|
+| convert_gdb_to_geoparquet.py | Convert GDB to GeoParquet (Python) |
+| create_raster_stacks.py | Convert vectors to raster stacks (Python) |
+| extract_features.py | Extract pixel-based features (Python) |
+| train_model.py | Train prospectivity models (Python) |
 | Makefile | Added data upload/list commands |
 | .gitignore | Added data file exclusions |
 | WEEK_1_CHECKLIST.md | Updated Phase 5 with geodatabase info |
@@ -155,12 +150,12 @@ python3 download_dmirs_datasets.py --phase=2
 ```
 ⏱️ Time: 15-30 minutes | Size: 400-600 MB
 
-**3. Extract to CSV (coming Week 2):**
+**3. Run ML pipeline (Week 2):**
 ```bash
-python3 extract_gdb_to_csv.py --input=data/raw/wa_dmirs/geochemistry/*.gdb
+make ml-pipeline  # Complete workflow: GDB → GeoParquet → Rasters → Features → Model
 ```
 
-**4. Create feature engineering pipeline (Week 2)**
+**4. See ML_WORKFLOW_GUIDE.md for detailed instructions**
 
 ---
 
@@ -238,13 +233,14 @@ make bq-query
 **Comprehensive Reference:**
 2. `WA_DMIRS_INTEGRATION_GUIDE.md` - Full technical details
 
-**Status & Details:**
-3. `ESRI_EXTRACTION_COMPLETE.md` - Your drill hole data status
-4. `data/README.md` - Local storage guide
+**ML Workflow:**
+3. `ML_WORKFLOW_GUIDE.md` - Complete ML tensor workflow
+4. `ML_WORKFLOW_QUICK_REFERENCE.md` - Commands & recipes
+5. `data/README.md` - Local storage guide
 
 **Related:**
-5. `Makefile` - Available project commands
-6. `WEEK_1_CHECKLIST.md` - Phase checklist (updated)
+6. `Makefile` - Available project commands
+7. `WEEK_1_CHECKLIST.md` - Phase checklist (updated)
 
 ---
 

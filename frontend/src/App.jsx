@@ -3,10 +3,12 @@ import MapView from './components/MapView';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import { fetchDrillHoles, fetchProspectivity } from './utils/api';
+import { loadProspectivityLayer } from './utils/geojsonLoader';
 
 function App() {
   const [drillHoles, setDrillHoles] = useState([]);
   const [prospectivityData, setProspectivityData] = useState([]);
+  const [prospectivityLayersData, setProspectivityLayersData] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   
@@ -14,6 +16,8 @@ function App() {
   const [layers, setLayers] = useState({
     drillHoles: true,
     prospectivity: false,
+    prospectivityGridded: false,
+    prospectivityHeatmap: false,
     faults: false,
     tenements: false,
     geology: false,
@@ -31,6 +35,31 @@ function App() {
   useEffect(() => {
     loadData();
   }, [filters, layers.prospectivity]);
+
+  // Load Prospectivity prediction layers when toggled on
+  useEffect(() => {
+    const prospectivityLayerKeys = ['prospectivityGridded', 'prospectivityHeatmap'];
+
+    prospectivityLayerKeys.forEach(async (layerKey) => {
+      if (layers[layerKey] && !prospectivityLayersData[layerKey]) {
+        try {
+          console.log(`Loading prospectivity layer: ${layerKey}`);
+          const data = await loadProspectivityLayer(layerKey);
+          
+          // Only set data if it's not null (file exists)
+          if (data) {
+            setProspectivityLayersData(prev => ({
+              ...prev,
+              [layerKey]: data
+            }));
+          }
+        } catch (err) {
+          console.warn(`Failed to load prospectivity layer ${layerKey}:`, err);
+          // Don't block UI if prospectivity data isn't available
+        }
+      }
+    });
+  }, [layers]);
 
   const loadData = async () => {
     try {
@@ -94,6 +123,7 @@ function App() {
           <MapView
             drillHoles={drillHoles}
             prospectivityData={prospectivityData}
+            prospectivityLayersData={prospectivityLayersData}
             layers={layers}
             loading={loading}
           />
