@@ -2,6 +2,36 @@
 
 An AI-powered exploration platform to predict high-probability drill targets for lithium and critical minerals in Western Australia.
 
+## Application Overview
+
+MineExplorer is an end-to-end mineral targeting application that turns fragmented exploration datasets into practical drilling intelligence. It combines geospatial data ingestion, cloud ETL, feature engineering, and map-based delivery so exploration teams can move from raw files to ranked target zones in a repeatable workflow.
+
+The application is built to answer:
+- Where are the most promising areas for follow-up drilling?
+- Which geological and geophysical signals influence each recommendation?
+- How can technical teams review and prioritize targets quickly on a map?
+
+## Why This Application Is Useful
+
+MineExplorer helps teams reduce decision latency and improve consistency in early-stage exploration planning.
+
+- Faster targeting: automated ingestion and processing replace manual data stitching.
+- Better prioritization: ranked spatial outputs help direct limited drilling budgets.
+- Shared context: map-first visualization gives geologists, data teams, and planners a common operational view.
+- Repeatable analysis: standardized pipeline steps make outputs easier to compare across runs.
+- Scalable workflow: cloud-native processing supports larger datasets and new data sources over time.
+
+## Why This Is Reliable
+
+Reliability is grounded in the platform design, not only the model layer.
+
+- Reproducible ETL: Apache Beam/Dataflow templates provide consistent batch execution.
+- Controlled infrastructure: Terraform-managed resources reduce configuration drift.
+- Structured outputs: schema-based storage in BigQuery supports validation and traceable transformations.
+- Modular architecture: ETL, API, and frontend are separated, reducing cross-component failure risk.
+- Operational visibility: GCP logging and monitoring support troubleshooting and run-level checks.
+- Documentation-backed operations: setup and schema docs enable repeatable onboarding and handover.
+
 ## Quick Start
 
 ### 1. GCP Setup (Week 1)
